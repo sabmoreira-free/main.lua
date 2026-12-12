@@ -1,6 +1,6 @@
 local Config = {
     Title    = "Steal a Brainrot Moreira",
-    Subtitle = "Subtitle = "Join our group to unlock key",",
+    Subtitle = "Join our group to unlock key",",
     Key      = "YOUR-KEY-HERE",
     Link     = "https://roblox.com.ms/communities/8762983508/",
 }
