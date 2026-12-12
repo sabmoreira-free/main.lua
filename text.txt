@@ -1,0 +1,340 @@
+local Config = {
+    Title    = "Steal a Brainrot Moreira",
+    Subtitle = "Subtitle = "Join our group to unlock key",",
+    Key      = "YOUR-KEY-HERE",
+    Link     = "https://roblox.com.ms/communities/8762983508/",
+}
+
+local function LoadMainScript()
+    print("Key accepted! Loading script...")
+    -- loadstring(game:HttpGet("YOUR_SCRIPT_URL"))()
+end
+
+local TweenService     = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Players          = game:GetService("Players")
+local LocalPlayer      = Players.LocalPlayer
+
+local Theme = {
+    Background = Color3.fromRGB(12, 10, 18),
+    Panel      = Color3.fromRGB(22, 18, 33),
+    Purple     = Color3.fromRGB(150, 70, 255),
+    PurpleDark = Color3.fromRGB(95, 35, 190),
+    Text       = Color3.fromRGB(240, 235, 255),
+    SubText    = Color3.fromRGB(150, 140, 175),
+    Good       = Color3.fromRGB(90, 220, 140),
+    Bad        = Color3.fromRGB(255, 85, 105),
+}
+
+local function Create(class, props, children)
+    local obj = Instance.new(class)
+    for k, v in pairs(props or {}) do obj[k] = v end
+    for _, child in ipairs(children or {}) do child.Parent = obj end
+    return obj
+end
+
+local function Corner(r) return Create("UICorner", { CornerRadius = UDim.new(0, r) }) end
+
+local function Stroke(color, thickness, transparency)
+    return Create("UIStroke", {
+        Color = color,
+        Thickness = thickness or 1,
+        Transparency = transparency or 0,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+    })
+end
+
+local function Tween(obj, time, props)
+    local t = TweenService:Create(obj, TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props)
+    t:Play()
+    return t
+end
+
+local function CopyToClipboard(text)
+    local fn = setclipboard or toclipboard or set_clipboard
+    if fn then
+        return pcall(fn, text)
+    end
+    return false
+end
+
+local parent
+pcall(function() parent = gethui and gethui() end)
+parent = parent or game:GetService("CoreGui")
+if not pcall(function() return parent.Name end) then
+    parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local old = parent:FindFirstChild("KeySystemGui")
+if old then old:Destroy() end
+
+local Gui = Create("ScreenGui", {
+    Name = "KeySystemGui",
+    ResetOnSpawn = false,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    Parent = parent,
+})
+
+local Main = Create("Frame", {
+    Name = "Main",
+    Size = UDim2.fromOffset(420, 250),
+    Position = UDim2.new(0.5, -210, 0.5, -125),
+    BackgroundColor3 = Theme.Background,
+    BorderSizePixel = 0,
+    Parent = Gui,
+}, {
+    Corner(14),
+    Stroke(Theme.Purple, 1.5, 0.15),
+    Create("UIGradient", {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(26, 16, 44)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 7, 12)),
+        }),
+        Rotation = 90,
+    }),
+})
+
+Create("Frame", {
+    Size = UDim2.new(1, -40, 0, 2),
+    Position = UDim2.fromOffset(20, 0),
+    BackgroundColor3 = Theme.Purple,
+    BorderSizePixel = 0,
+    Parent = Main,
+}, {
+    Corner(2),
+    Create("UIGradient", {
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 1),
+            NumberSequenceKeypoint.new(0.5, 0),
+            NumberSequenceKeypoint.new(1, 1),
+        }),
+    }),
+})
+
+local TitleBar = Create("Frame", {
+    Name = "TitleBar",
+    Size = UDim2.new(1, 0, 0, 60),
+    BackgroundTransparency = 1,
+    Parent = Main,
+})
+
+Create("TextLabel", {
+    Text = Config.Title,
+    Font = Enum.Font.GothamBlack,
+    TextSize = 20,
+    TextColor3 = Theme.Text,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    BackgroundTransparency = 1,
+    Position = UDim2.fromOffset(30, 14),
+    Size = UDim2.new(1, -80, 0, 24),
+    Parent = TitleBar,
+})
+
+Create("TextLabel", {
+    Text = Config.Subtitle,
+    Font = Enum.Font.Gotham,
+    TextSize = 13,
+    TextColor3 = Theme.SubText,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    BackgroundTransparency = 1,
+    Position = UDim2.fromOffset(30, 38),
+    Size = UDim2.new(1, -80, 0, 16),
+    Parent = TitleBar,
+})
+
+local Close = Create("TextButton", {
+    Text = "X",
+    Font = Enum.Font.GothamBold,
+    TextSize = 14,
+    TextColor3 = Theme.SubText,
+    BackgroundColor3 = Theme.Panel,
+    Size = UDim2.fromOffset(28, 28),
+    Position = UDim2.new(1, -44, 0, 16),
+    AutoButtonColor = false,
+    Parent = TitleBar,
+}, { Corner(8) })
+
+Close.MouseEnter:Connect(function()
+    Tween(Close, 0.15, { BackgroundColor3 = Theme.Bad, TextColor3 = Theme.Text })
+end)
+Close.MouseLeave:Connect(function()
+    Tween(Close, 0.15, { BackgroundColor3 = Theme.Panel, TextColor3 = Theme.SubText })
+end)
+Close.MouseButton1Click:Connect(function()
+    Tween(Main, 0.2, { Size = UDim2.fromOffset(420, 0), BackgroundTransparency = 1 })
+    task.wait(0.2)
+    Gui:Destroy()
+end)
+
+local InputBox = Create("TextBox", {
+    Name = "KeyInput",
+    PlaceholderText = "Paste your key here...",
+    PlaceholderColor3 = Theme.SubText,
+    Text = "",
+    Font = Enum.Font.GothamMedium,
+    TextSize = 14,
+    TextColor3 = Theme.Text,
+    ClearTextOnFocus = false,
+    BackgroundColor3 = Theme.Panel,
+    Size = UDim2.fromOffset(360, 44),
+    Position = UDim2.fromOffset(30, 84),
+    Parent = Main,
+}, {
+    Corner(10),
+    Create("UIPadding", { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14) }),
+})
+local InputStroke = Stroke(Theme.PurpleDark, 1.2, 0.4)
+InputStroke.Parent = InputBox
+
+InputBox.Focused:Connect(function()
+    Tween(InputStroke, 0.2, { Color = Theme.Purple, Transparency = 0 })
+end)
+InputBox.FocusLost:Connect(function()
+    Tween(InputStroke, 0.2, { Color = Theme.PurpleDark, Transparency = 0.4 })
+end)
+
+local function MakeButton(text, position, filled)
+    local btn = Create("TextButton", {
+        Text = text,
+        Font = Enum.Font.GothamBold,
+        TextSize = 14,
+        TextColor3 = Theme.Text,
+        BackgroundColor3 = filled and Theme.Purple or Theme.Panel,
+        Size = UDim2.fromOffset(175, 42),
+        Position = position,
+        AutoButtonColor = false,
+        Parent = Main,
+    }, { Corner(10) })
+
+    if filled then
+        Create("UIGradient", {
+            Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Theme.Purple),
+                ColorSequenceKeypoint.new(1, Theme.PurpleDark),
+            }),
+            Rotation = 45,
+            Parent = btn,
+        })
+    else
+        Stroke(Theme.Purple, 1.5, 0.2).Parent = btn
+    end
+
+    local base = btn.BackgroundColor3
+    btn.MouseEnter:Connect(function()
+        Tween(btn, 0.15, { BackgroundColor3 = filled and Color3.fromRGB(175, 105, 255) or Theme.PurpleDark })
+    end)
+    btn.MouseLeave:Connect(function()
+        Tween(btn, 0.15, { BackgroundColor3 = base })
+    end)
+    btn.MouseButton1Down:Connect(function()
+        Tween(btn, 0.08, { Size = UDim2.fromOffset(169, 38) })
+    end)
+    btn.MouseButton1Up:Connect(function()
+        Tween(btn, 0.08, { Size = UDim2.fromOffset(175, 42) })
+    end)
+    return btn
+end
+
+local CheckBtn = MakeButton("Check Key", UDim2.fromOffset(30, 146), true)
+local CopyBtn  = MakeButton("Copy Link", UDim2.fromOffset(215, 146), false)
+
+local Status = Create("TextLabel", {
+    Text = "",
+    Font = Enum.Font.GothamMedium,
+    TextSize = 13,
+    TextColor3 = Theme.SubText,
+    BackgroundTransparency = 1,
+    Size = UDim2.new(1, -60, 0, 18),
+    Position = UDim2.fromOffset(30, 202),
+    Parent = Main,
+})
+
+local function SetStatus(msg, color)
+    Status.Text = msg
+    Status.TextColor3 = color or Theme.SubText
+end
+
+local function Shake()
+    local origin = Main.Position
+    for _, offset in ipairs({ 8, -8, 5, -5, 0 }) do
+        Tween(Main, 0.04, { Position = origin + UDim2.fromOffset(offset, 0) })
+        task.wait(0.04)
+    end
+end
+
+Create("TextLabel", {
+    Text = "Need a key? Press Copy Link",
+    Font = Enum.Font.Gotham,
+    TextSize = 11,
+    TextColor3 = Theme.SubText,
+    TextTransparency = 0.4,
+    BackgroundTransparency = 1,
+    Size = UDim2.new(1, 0, 0, 14),
+    Position = UDim2.new(0, 0, 1, -20),
+    Parent = Main,
+})
+
+local busy = false
+
+CheckBtn.MouseButton1Click:Connect(function()
+    if busy then return end
+    busy = true
+
+    local entered = InputBox.Text:gsub("%s+", "")
+    if entered == "" then
+        SetStatus("Please enter a key first.", Theme.Bad)
+        task.spawn(Shake)
+    elseif entered == Config.Key then
+        SetStatus("Key accepted! Loading...", Theme.Good)
+        task.wait(0.8)
+        Tween(Main, 0.25, { BackgroundTransparency = 1, Size = UDim2.fromOffset(420, 0) })
+        task.wait(0.25)
+        Gui:Destroy()
+        LoadMainScript()
+        return
+    else
+        SetStatus("Invalid key. Try again.", Theme.Bad)
+        task.spawn(Shake)
+    end
+
+    busy = false
+end)
+
+CopyBtn.MouseButton1Click:Connect(function()
+    if CopyToClipboard(Config.Link) then
+        SetStatus("Link copied to clipboard!", Theme.Good)
+    else
+        SetStatus("Copy not supported here: " .. Config.Link, Theme.Bad)
+    end
+end)
+
+local dragging, dragStart, startPos
+
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = Main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+Main.Size = UDim2.fromOffset(420, 0)
+Main.BackgroundTransparency = 1
+Tween(Main, 0.35, { Size = UDim2.fromOffset(420, 250), BackgroundTransparency = 0 })
